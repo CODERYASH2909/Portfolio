@@ -19,7 +19,7 @@
 const CONFIG = {
   username: 'CODERYASH2909',   // your GitHub username
   defaultSort: 'updated',      // 'updated' (recently updated) or 'stars'
-  excludeRepos: [],            // repo names to hide, e.g. ['CODERYASH2909'] hides your profile README repo
+  excludeRepos: ['myapp-2', 'myapp2'], // repo names to hide, e.g. ['CODERYASH2909'] hides your profile README repo
   maxProjects: 100,            // GitHub returns at most 100 per request
   cacheMinutes: 10,            // remember the last result so refreshing doesn't hit GitHub's rate limit
 };
@@ -191,7 +191,7 @@ function normalizeRepo(repo) {
 async function loadProjects() {
   const cached = readCache();
   const isFresh = cached && Date.now() - cached.time < CONFIG.cacheMinutes * 60000;
-  if (isFresh) return cached.data;
+  if (isFresh) return cached.data.filter((repo) => !CONFIG.excludeRepos.includes(repo.name));
 
   let response;
   try {
