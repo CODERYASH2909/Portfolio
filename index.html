@@ -1,54 +1,58 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <!-- ============================================================
-       SEO — edit the text below to match you.
-       After you deploy, replace the canonical + og:url + og:image links
-       with your real website address.
-       ============================================================ -->
-  <title>Yash Thakkar | Computer Science Student &amp; Software Developer</title>
-  <meta name="description" content="Portfolio of Yash Thakkar, a Computer Science student and developer building full-stack projects, automation and AI experiments. Open to internships and collaborations.">
+  <title>Yash Thakkar | Computer Engineering Student &amp; Software Developer</title>
+  <meta name="description" content="Portfolio of Yash Thakkar, a Computer Engineering student and developer building full-stack systems, real-time multiplayer apps, and applied AI projects.">
   <meta name="author" content="Yash Thakkar">
-  <meta name="keywords" content="Yash Thakkar, CODERYASH2909, portfolio, computer science student, software developer, full-stack, GitHub projects">
-  <meta name="theme-color" content="#07080C">
-  <meta name="color-scheme" content="dark">
+  <meta name="keywords" content="Yash Thakkar, CODERYASH2909, portfolio, computer engineering, software developer, full-stack, AI, WebSockets, Django, GitHub projects">
+  <meta name="theme-color" content="#0F131A" id="meta-theme-color">
+  <meta name="color-scheme" content="dark light">
   <link rel="canonical" href="https://CODERYASH2909.github.io/">
 
   <!-- Open Graph / social sharing -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Yash Thakkar | Computer Science Student &amp; Software Developer">
-  <meta property="og:description" content="I turn ideas into working software. Explore my GitHub projects, skills and learning journey.">
+  <meta property="og:title" content="Yash Thakkar | Computer Engineering Student &amp; Software Developer">
+  <meta property="og:description" content="I turn ideas into working software. Explore my 3D interactive portfolio, live GitHub projects, and engineering deep dives.">
   <meta property="og:url" content="https://CODERYASH2909.github.io/">
   <meta property="og:image" content="https://github.com/CODERYASH2909.png?size=600">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Yash Thakkar | Software Developer Portfolio">
   <meta name="twitter:description" content="I turn ideas into working software.">
 
-  <!-- Favicon: a small "Y" mark drawn inline. To use your own, replace this
-       line with:  <link rel="icon" href="favicon.png">  -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307080C'/%3E%3Cpath d='M18 19l14 17 14-17M32 36v13' stroke='%236EE7FF' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F131A'/%3E%3Cpath d='M18 19l14 17 14-17M32 36v13' stroke='%237DD3C8' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 
-  <!-- Fonts (Google Fonts, free). Unbounded = headings, Figtree = body text.
-       The site still works with fallback fonts if these fail to load. -->
+  <!-- Early theme resolution to prevent flash of wrong theme -->
+  <script>
+    (function () {
+      document.documentElement.classList.add('js');
+      try {
+        var saved = localStorage.getItem('portfolio-theme');
+        var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        var theme = saved === 'light' || saved === 'dark' ? saved : (prefersLight ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.getElementById('meta-theme-color');
+        if (meta) meta.setAttribute('content', theme === 'light' ? '#F5F3EE' : '#0F131A');
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Fonts: Space Grotesk (display), Plus Jakarta Sans (body), JetBrains Mono (technical) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="style.css">
 
-  <!-- Tells the CSS that JavaScript is available (used for scroll reveals) -->
-  <script>document.documentElement.classList.add('js');</script>
-
-  <!-- Structured data so search engines understand who this site is about -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Person",
     "name": "Yash Thakkar",
-    "jobTitle": "Computer Science Student and Software Developer",
+    "jobTitle": "Computer Engineering Student and Software Developer",
     "url": "https://CODERYASH2909.github.io/",
     "sameAs": [
       "https://github.com/CODERYASH2909",
@@ -61,6 +65,18 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
+  <!-- Global persistent 3D WebGL stage + depth lighting -->
+  <div class="stage-3d" aria-hidden="true">
+    <canvas id="scene-3d"></canvas>
+    <div class="stage-3d__vignette"></div>
+  </div>
+  <div class="node-tip" id="node-tip" hidden></div>
+
+  <!-- Top scroll depth progress bar -->
+  <div class="scroll-progress" aria-hidden="true">
+    <span class="scroll-progress__bar" id="scroll-progress-bar"></span>
+  </div>
+
   <!-- ============================ NAVIGATION ============================ -->
   <header class="site-header" id="site-header">
     <nav class="nav" aria-label="Main navigation">
@@ -69,17 +85,33 @@
         <span class="nav__name">Yash Thakkar</span>
       </a>
 
-      <button class="nav__toggle" id="nav-toggle" type="button"
-              aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
-        <span class="nav__bars" aria-hidden="true"></span>
-      </button>
-
       <ul class="nav__menu" id="nav-menu">
         <li><a href="#about">About</a></li>
         <li><a href="#projects">Projects</a></li>
         <li><a href="#skills">Skills</a></li>
         <li><a class="nav__cta" href="#contact">Contact</a></li>
       </ul>
+
+      <div class="nav__controls">
+        <button class="theme-toggle" id="theme-toggle" type="button"
+                aria-label="Switch to light theme" aria-pressed="false" title="Toggle color theme">
+          <span class="theme-toggle__track" aria-hidden="true">
+            <svg class="theme-toggle__icon theme-toggle__sun" viewBox="0 0 24 24" width="16" height="16">
+              <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.9"/>
+              <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            </svg>
+            <svg class="theme-toggle__icon theme-toggle__moon" viewBox="0 0 24 24" width="16" height="16">
+              <path d="M20.2 14.4A8.2 8.2 0 0 1 9.6 3.8a8.5 8.5 0 1 0 10.6 10.6Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="theme-toggle__label" id="theme-toggle-label">Dark</span>
+        </button>
+
+        <button class="nav__toggle" id="nav-toggle" type="button"
+                aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
+          <span class="nav__bars" aria-hidden="true"></span>
+        </button>
+      </div>
     </nav>
   </header>
 
@@ -87,65 +119,90 @@
 
     <!-- ============================== HERO ============================== -->
     <section class="hero" id="home" aria-labelledby="hero-title">
-      <!-- Decorative map of your GitHub repositories. Drawn by script.js -->
-      <canvas id="constellation" aria-hidden="true"></canvas>
-      <div class="node-tip" id="node-tip" hidden></div>
+      <div class="container hero__layout">
+        <div class="hero__inner">
+          <p class="status">
+            <span class="status__dot" aria-hidden="true"></span>
+            <span>Open to internships, collaborations &amp; software engineering roles</span>
+          </p>
 
-      <div class="container hero__inner">
-        <p class="status">
-          <span class="status__dot" aria-hidden="true"></span>
-          Open to internships, collaborations and interesting software projects
-        </p>
+          <h1 id="hero-title" class="hero__title">
+            I turn ideas into <span class="text-gradient">working</span> software.
+          </h1>
 
-        <h1 id="hero-title">I turn ideas into working software.</h1>
+          <p class="hero__lead">
+            I'm Yash Thakkar, a Computer Engineering student and full-stack developer.
+            I build real-time web systems, applied AI experiments, and open-source tools
+            — crafted from clean architecture to tactile interfaces.
+          </p>
 
-        <p class="hero__lead">
-          I'm Yash Thakkar, a Computer Science student and developer. I build projects in code,
-          publish them on GitHub, and keep a record of what I learn along the way.
-        </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#projects">
+              <span>Explore Projects</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="btn btn--ghost" href="https://github.com/CODERYASH2909" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z"/></svg>
+              GitHub
+            </a>
+            <a class="btn btn--ghost" href="assets/Yash_Thakkar_Resume.pdf" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3v5h5M9 13h6M9 17h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              Resume
+            </a>
+          </div>
+        </div>
 
-        <div class="hero__actions">
-          <a class="btn btn--primary" href="#projects">View Projects</a>
-          <a class="btn btn--ghost" href="https://github.com/CODERYASH2909" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z"/></svg>
-            GitHub Profile
-          </a>
+        <!-- Dedicated interactive 3D viewport hint & floating telemetry dock -->
+        <div class="hero__visual" aria-hidden="true">
+          <div class="hero__hud">
+            <span class="hero__hud-tag">3D REPO ORBIT</span>
+            <span class="hero__hud-hint">Move cursor to orbit &middot; Hover glowing nodes</span>
+          </div>
         </div>
       </div>
-
     </section>
 
     <!-- ============================== ABOUT ============================== -->
     <section class="section" id="about" aria-labelledby="about-title">
       <div class="container about">
         <div class="about__text">
-          <h2 class="section__title" id="about-title" data-reveal>About me</h2>
-          <div data-reveal>
+          <p class="section__eyebrow" data-reveal>01 / About</p>
+          <h2 class="section__title" id="about-title" data-reveal>Building from first principles</h2>
+          <div class="about__copy" data-reveal>
             <p>
-              I'm a Computer Science student who likes turning a rough idea into something that
-              actually runs. Most of what I know comes from building: starting small, breaking
-              things, reading the error message, and trying again.
+              I'm a Computer Engineering undergraduate (9.3/10 CGPA) who enjoys taking a rough concept
+              all the way to reliable, running software. Most of what I know comes from hands-on building:
+              designing backends, debugging WebSocket state, training compact ML models, and refining the UI.
             </p>
             <p>
-              This portfolio is where I show that process. The projects below are pulled straight
-              from my GitHub, so what you see is what I'm really working on, not a curated highlight reel.
+              From a real-time multiplayer pen-fighting arena powered by Django Channels to an AI wardrobe
+              assistant using YOLOv8 and OpenCV, I like working across the entire stack—where data logic meets
+              responsive, comfortable interfaces.
             </p>
             <p>
-              I'm looking for internships, collaborations and software projects where I can learn
-              from experienced people and contribute something useful.
+              I'm actively seeking software engineering internships, collaborations, and ambitious products
+              where I can contribute and learn alongside experienced engineers.
             </p>
           </div>
         </div>
 
-        <aside class="about__card" data-reveal aria-label="Quick facts">
-          <div class="avatar">
-            <img id="avatar" src="https://github.com/CODERYASH2909.png?size=480"
-                 alt="Yash Thakkar's GitHub profile picture" width="240" height="240" loading="lazy">
+        <aside class="about__card card-3d" data-reveal data-tilt data-tilt-max="8" aria-label="Quick facts">
+          <div class="card-3d__shine" aria-hidden="true"></div>
+          <div class="about__card-top">
+            <div class="avatar">
+              <img id="avatar" src="https://github.com/CODERYASH2909.png?size=480"
+                   alt="Yash Thakkar's GitHub profile picture" width="240" height="240" loading="lazy">
+            </div>
+            <div class="about__badge">
+              <span class="about__badge-dot" aria-hidden="true"></span>
+              <span>Ganpat University &rsquo;28</span>
+            </div>
           </div>
           <dl class="facts">
-            <div><dt>Role</dt><dd>CS student and developer</dd></div>
-            <div><dt>Focus</dt><dd>Full-stack, automation, AI/ML</dd></div>
-            <div><dt>Status</dt><dd>Open to internships and collaborations</dd></div>
+            <div><dt>Role</dt><dd>CS Student &amp; Full-Stack Developer</dd></div>
+            <div><dt>Focus</dt><dd>Full-Stack, Real-Time Systems, AI/ML</dd></div>
+            <div><dt>Location</dt><dd>Palanpur / Mehsana, India</dd></div>
+            <div><dt>Status</dt><dd>Open to internships &amp; collaborations</dd></div>
           </dl>
         </aside>
       </div>
@@ -155,9 +212,10 @@
     <section class="section" id="projects" aria-labelledby="projects-title">
       <div class="container">
         <div class="section__head">
+          <p class="section__eyebrow" data-reveal>02 / Projects</p>
           <h2 class="section__title" id="projects-title" data-reveal>GitHub projects</h2>
           <p class="section__lead" data-reveal>
-            Loaded live from my public repositories. Forks are left out, so everything here is my own work.
+            Pulled live from my public repositories. Hover any card for 3D depth or open <em>Details</em> for architecture notes.
           </p>
         </div>
 
@@ -178,13 +236,12 @@
           <p class="toolbar__count" id="projects-count"></p>
         </div>
 
-        <!-- Screen readers hear loading / result updates here -->
         <p class="sr-only" id="projects-status" role="status" aria-live="polite"></p>
 
         <!-- Project cards are inserted here by script.js -->
         <div class="grid" id="projects-grid" aria-busy="true"></div>
 
-        <!-- Empty / error messages are shown here -->
+        <!-- Empty / error messages -->
         <div class="state" id="projects-state" hidden></div>
 
         <noscript>
@@ -200,58 +257,64 @@
     <section class="section" id="skills" aria-labelledby="skills-title">
       <div class="container">
         <div class="section__head">
+          <p class="section__eyebrow" data-reveal>03 / Capabilities</p>
           <h2 class="section__title" id="skills-title" data-reveal>Skills and technologies</h2>
-          <p class="section__lead" data-reveal>What I work with, and the areas I want to go deeper in.</p>
+          <p class="section__lead" data-reveal>Core languages, frameworks, ML tooling, and systems fundamentals I work with.</p>
         </div>
 
         <div class="bento">
-          <article class="skill skill--programming" data-reveal>
+          <article class="skill skill--programming card-3d" data-reveal data-tilt data-tilt-max="7">
+            <div class="card-3d__shine" aria-hidden="true"></div>
             <h3 class="skill__title">
               <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              Programming
+              Programming Languages
             </h3>
             <ul class="chips">
-              <li>Python</li><li>Java</li><li>Advanced Java</li><li>JavaScript</li><li>SQL</li>
+              <li>Python</li><li>Java</li><li>Advanced Java</li><li>JavaScript</li><li>TypeScript</li><li>SQL</li>
             </ul>
           </article>
 
-          <article class="skill skill--web" data-reveal>
+          <article class="skill skill--web card-3d" data-reveal data-tilt data-tilt-max="7">
+            <div class="card-3d__shine" aria-hidden="true"></div>
             <h3 class="skill__title">
               <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-              Web development
+              Web &amp; Real-Time Systems
             </h3>
             <ul class="chips">
-              <li>HTML</li><li>CSS</li><li>JavaScript</li><li>React</li><li>Node.js</li>
+              <li>Django</li><li>Django Channels</li><li>Flask</li><li>React</li><li>Node.js</li><li>WebSockets</li><li>REST APIs</li><li>JWT Auth</li><li>HTML &amp; CSS</li>
             </ul>
           </article>
 
-          <article class="skill skill--cs" data-reveal>
+          <article class="skill skill--cs card-3d" data-reveal data-tilt data-tilt-max="7">
+            <div class="card-3d__shine" aria-hidden="true"></div>
             <h3 class="skill__title">
               <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-              Computer science
+              CS &amp; Databases
             </h3>
             <ul class="chips">
-              <li>Data Structures</li><li>Algorithms</li><li>OOP</li><li>DBMS</li><li>MongoDB</li><li>PostgreSQL</li>
+              <li>Data Structures</li><li>Algorithms</li><li>OOP</li><li>PostgreSQL</li><li>MongoDB</li><li>MySQL</li><li>SQLite</li>
             </ul>
           </article>
 
-          <article class="skill skill--tools" data-reveal>
+          <article class="skill skill--tools card-3d" data-reveal data-tilt data-tilt-max="7">
+            <div class="card-3d__shine" aria-hidden="true"></div>
             <h3 class="skill__title">
               <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-              Tools
+              Developer Tools
             </h3>
             <ul class="chips">
-              <li>Git</li><li>GitHub</li><li>VS Code</li><li>Antigravity</li><li>Linux</li><li>REST APIs</li>
+              <li>Git</li><li>GitHub</li><li>VS Code</li><li>Antigravity</li><li>Linux</li><li>Bootstrap</li>
             </ul>
           </article>
 
-          <article class="skill skill--interests" data-reveal>
+          <article class="skill skill--interests card-3d" data-reveal data-tilt data-tilt-max="7">
+            <div class="card-3d__shine" aria-hidden="true"></div>
             <h3 class="skill__title">
               <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l2.1 5.4L20 10l-4.5 3.8L17 20l-5-3.2L7 20l1.5-6.2L4 10l5.9-1.6L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-              Interests
+              AI &amp; Vision
             </h3>
             <ul class="chips">
-              <li>AI</li><li>Automation</li><li>Full-stack development</li><li>Open source</li>
+              <li>YOLOv8</li><li>OpenCV</li><li>Genetic Algorithms</li><li>Perceptron Models</li><li>Automation</li>
             </ul>
           </article>
         </div>
@@ -261,18 +324,20 @@
     <!-- ============================== CONTACT ============================== -->
     <section class="section" id="contact" aria-labelledby="contact-title">
       <div class="container">
-        <div class="contact" data-reveal>
+        <div class="contact card-3d" data-reveal data-tilt data-tilt-max="4">
+          <div class="card-3d__shine" aria-hidden="true"></div>
           <div class="contact__text">
+            <p class="section__eyebrow">04 / Connect</p>
             <h2 class="section__title" id="contact-title">Let's build something together</h2>
             <p class="section__lead">
-              If you have an internship, a collaboration or a project idea, I'd like to hear about it.
-              The quickest way to see how I work is my GitHub.
+              If you have an internship opportunity, a technical collaboration, or a project idea,
+              I'd love to connect.
             </p>
-            <a class="btn btn--primary" href="https://github.com/CODERYASH2909" target="_blank" rel="noopener noreferrer">Open my GitHub</a>
+            <a class="btn btn--primary" href="https://github.com/CODERYASH2909" target="_blank" rel="noopener noreferrer">
+              Open my GitHub
+            </a>
           </div>
 
-          <!-- EDIT: replace the three placeholder links below with your own.
-               Links marked data-placeholder show a reminder until you change them. -->
           <ul class="contact__list">
             <li>
               <a class="contact__row" href="mailto:yt87504@gmail.com">
@@ -289,7 +354,7 @@
             <li>
               <a class="contact__row" href="assets/Yash_Thakkar_Resume.pdf" target="_blank" rel="noopener noreferrer">
                 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span><strong>Resume</strong><small>Open resume</small></span>
+                <span><strong>Resume</strong><small>Download / View PDF</small></span>
               </a>
             </li>
           </ul>
@@ -301,7 +366,7 @@
   <dialog class="project-dialog" id="project-dialog" aria-labelledby="project-dialog-title">
     <div class="project-dialog__panel">
       <header class="project-dialog__header">
-        <p class="project-dialog__eyebrow">Project details</p>
+        <p class="project-dialog__eyebrow">Engineering Breakdown</p>
         <button class="project-dialog__close" id="project-dialog-close" type="button" aria-label="Close project details">&times;</button>
         <h2 id="project-dialog-title"></h2>
         <p class="project-dialog__summary" id="project-dialog-summary"></p>
@@ -337,7 +402,7 @@
   <!-- ============================== FOOTER ============================== -->
   <footer class="footer">
     <div class="container footer__inner">
-      <p>&copy; <span id="year">2026</span> Yash Thakkar. Designed and coded by hand with HTML, CSS and JavaScript.</p>
+      <p>&copy; <span id="year">2026</span> Yash Thakkar. Crafted with 3D WebGL, HTML, CSS &amp; JavaScript.</p>
       <ul class="footer__links">
         <li><a href="https://github.com/CODERYASH2909" target="_blank" rel="noopener noreferrer">GitHub</a></li>
         <li><a href="https://www.linkedin.com/in/yash-thakkar-37b54832a" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
@@ -346,9 +411,10 @@
     </div>
   </footer>
 
-  <!-- Small message that appears when a placeholder link is clicked -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="script.js"></script>
+  <!-- Three.js for true hardware-accelerated 3D WebGL stage (falls back cleanly if offline) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" defer></script>
+  <script src="script.js" defer></script>
 </body>
 </html>
