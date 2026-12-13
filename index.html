@@ -23,7 +23,7 @@
   <meta name="twitter:description" content="I turn ideas into working software.">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F131A'/%3E%3Cpath d='M18 19l14 17 14-17M32 36v13' stroke='%237DD3C8' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,4 56,18 56,46 32,60 8,46 8,18' fill='%230F131A' stroke='%237DD3C8' stroke-width='3.5'/%3E%3Cpath d='M20 22l12 13 12-13M32 35v12M23 21h18' stroke='%23E6EAF2' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 
   <!-- Early theme resolution to prevent flash of wrong theme -->
   <script>
@@ -81,15 +81,28 @@
   <header class="site-header" id="site-header">
     <nav class="nav" aria-label="Main navigation">
       <a class="nav__logo" href="#home" aria-label="Yash Thakkar, back to top">
-        <span class="nav__mark" aria-hidden="true">YT</span>
-        <span class="nav__name">Yash Thakkar</span>
+        <span class="nav__mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <defs>
+              <linearGradient id="yt-grad" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="var(--accent)"/>
+                <stop offset="100%" stop-color="var(--accent-2)"/>
+              </linearGradient>
+            </defs>
+            <polygon points="18,2.5 31.5,10.25 31.5,25.75 18,33.5 4.5,25.75 4.5,10.25"
+                     stroke="url(#yt-grad)" stroke-width="1.8" fill="var(--tag-bg)"/>
+            <path d="M11.5 12.5h13M18 12.5v11.5M12.5 16l5.5 5.2 5.5-5.2"
+                  stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="nav__name">Yash <span>Thakkar</span></span>
       </a>
 
       <ul class="nav__menu" id="nav-menu">
         <li><a href="#about">About</a></li>
         <li><a href="#projects">Projects</a></li>
         <li><a href="#skills">Skills</a></li>
-        <li><a class="nav__cta" href="#contact">Contact</a></li>
+        <li><a href="#contact">Contact</a></li>
       </ul>
 
       <div class="nav__controls">

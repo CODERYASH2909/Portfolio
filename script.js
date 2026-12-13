@@ -1271,7 +1271,7 @@ if ('IntersectionObserver' in window) {
       if (!entry.isIntersecting) return;
       navLinks.forEach((link) => {
         const active = link.getAttribute('href') === `#${entry.target.id}`;
-        link.classList.toggle('is-active', active && !link.classList.contains('nav__cta'));
+        link.classList.toggle('is-active', active);
         if (active) link.setAttribute('aria-current', 'true');
         else link.removeAttribute('aria-current');
       });
