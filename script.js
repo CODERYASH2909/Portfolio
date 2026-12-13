@@ -280,12 +280,15 @@ const THEME_PALETTES = {
 };
 
 function createScene3D() {
-  const canvas = $('#scene-3d');
-  const tip    = $('#node-tip');
+  const canvas     = $('#scene-3d');
+  const tip        = $('#node-tip');
+  const heroVisual = $('.hero__visual');
   if (!canvas) return { setProjects() {}, setTheme() {} };
 
   const pointer = { x: 0, y: 0, targetX: 0, targetY: 0, screenX: -9999, screenY: -9999 };
   let scrollProgress = 0;
+  let scrollVelocity = 0;
+  let lastScrollY = window.scrollY;
   let currentTheme = getTheme();
   let projectsData = [];
 
@@ -293,6 +296,8 @@ function createScene3D() {
     const doc = document.documentElement;
     const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
     scrollProgress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    scrollVelocity = Math.min(1.5, Math.abs(window.scrollY - lastScrollY) * 0.015);
+    lastScrollY = window.scrollY;
   }
   window.addEventListener('scroll', updateScroll, { passive: true });
   updateScroll();
@@ -330,11 +335,11 @@ function createScene3D() {
       renderer.setSize(window.innerWidth, window.innerHeight);
 
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
-      camera.position.set(0, 0, 9.2);
+      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 0, 9.6);
 
       // Ambient + soft directional lights for subtle faceted shading
-      const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.78);
       scene.add(ambientLight);
       const keyLight = new THREE.DirectionalLight(0x7dd3c8, 1.1);
       keyLight.position.set(5, 6, 7);
@@ -343,14 +348,123 @@ function createScene3D() {
       fillLight.position.set(-6, -4, 4);
       scene.add(fillLight);
 
-      // Main sculpted 3D centerpiece group
+      const pal = THEME_PALETTES[currentTheme];
+
+      // Procedural soft circular bokeh sprite (eliminates WebGL square points)
+      function createBokehTexture() {
+        const c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        const g = c.getContext('2d');
+        const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+        grad.addColorStop(0.35, 'rgba(255, 255, 255, 0.55)');
+        grad.addColorStop(0.7, 'rgba(255, 255, 255, 0.12)');
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 64, 64);
+        const tex = new THREE.CanvasTexture(c);
+        tex.needsUpdate = true;
+        return tex;
+      }
+      const bokehTex = createBokehTexture();
+
+      /* --- Layer 1: Flowing 3D Parametric Silk Ribbons (zero square grids) --- */
+      const ribbonGroup = new THREE.Group();
+      ribbonGroup.position.set(0, 0, -3.6);
+      scene.add(ribbonGroup);
+
+      const RIBBON_SEGS = 96;
+      const ribbonDefs = [
+        { color: pal.primary,   ampY: 1.55, ampZ: 1.4, freq: 0.24, phase: 0.0,  width: 0.42, yOffset: -0.4, speed: 0.55 },
+        { color: pal.secondary, ampY: 1.85, ampZ: 1.7, freq: 0.20, phase: 2.1,  width: 0.34, yOffset:  0.3, speed: 0.45 },
+        { color: pal.warm,      ampY: 1.25, ampZ: 1.1, freq: 0.28, phase: 4.2,  width: 0.24, yOffset: -0.9, speed: 0.65 },
+      ];
+
+      const ribbons = ribbonDefs.map((def) => {
+        // Triangle-strip ribbon mesh (smooth organic silk curve, no wireframe squares)
+        const geo = new THREE.BufferGeometry();
+        const positions = new Float32Array((RIBBON_SEGS + 1) * 2 * 3);
+        const indices = [];
+        for (let i = 0; i < RIBBON_SEGS; i++) {
+          const a = i * 2;
+          const b = a + 1;
+          const c = a + 2;
+          const d = a + 3;
+          indices.push(a, b, c, b, d, c);
+        }
+        geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geo.setIndex(indices);
+
+        const mat = new THREE.MeshBasicMaterial({
+          color: def.color,
+          transparent: true,
+          opacity: currentTheme === 'light' ? 0.11 : 0.13,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        ribbonGroup.add(mesh);
+
+        // Luminous center spine curve tracing the ribbon
+        const spineGeo = new THREE.BufferGeometry();
+        const spinePos = new Float32Array((RIBBON_SEGS + 1) * 3);
+        spineGeo.setAttribute('position', new THREE.BufferAttribute(spinePos, 3));
+        const spineMat = new THREE.LineBasicMaterial({
+          color: def.color,
+          transparent: true,
+          opacity: currentTheme === 'light' ? 0.30 : 0.36,
+        });
+        const spine = new THREE.Line(spineGeo, spineMat);
+        ribbonGroup.add(spine);
+
+        return { def, geo, mat, spineGeo, spineMat };
+      });
+
+      function updateRibbons(phase) {
+        const spanX = 24;
+        ribbons.forEach(({ def, geo, spineGeo }) => {
+          const pos = geo.attributes.position.array;
+          const sPos = spineGeo.attributes.position.array;
+          const t = phase * def.speed + def.phase;
+
+          for (let i = 0; i <= RIBBON_SEGS; i++) {
+            const u = i / RIBBON_SEGS;
+            const x = (u - 0.5) * spanX;
+            const envelope = Math.sin(u * Math.PI); // taper smoothly at edges
+            const y = def.yOffset + Math.sin(x * def.freq + t) * def.ampY * (0.55 + 0.45 * envelope);
+            const z = Math.cos(x * def.freq * 0.9 - t * 0.8) * def.ampZ * envelope;
+
+            // Twist normal smoothly along the ribbon
+            const twist = u * Math.PI * 2.2 + t * 0.6;
+            const halfW = def.width * (0.35 + 0.65 * envelope);
+            const dy = Math.cos(twist) * halfW;
+            const dz = Math.sin(twist) * halfW;
+
+            const vIdx = i * 6;
+            pos[vIdx]     = x;
+            pos[vIdx + 1] = y - dy;
+            pos[vIdx + 2] = z - dz;
+            pos[vIdx + 3] = x;
+            pos[vIdx + 4] = y + dy;
+            pos[vIdx + 5] = z + dz;
+
+            const sIdx = i * 3;
+            sPos[sIdx]     = x;
+            sPos[sIdx + 1] = y;
+            sPos[sIdx + 2] = z;
+          }
+          geo.attributes.position.needsUpdate = true;
+          spineGeo.attributes.position.needsUpdate = true;
+        });
+      }
+      updateRibbons(0);
+
+      /* --- Layer 2: Layout-Aligned Hero 3D Gyroscope & Repo Orbit --- */
       const sculpture = new THREE.Group();
       scene.add(sculpture);
 
-      const pal = THEME_PALETTES[currentTheme];
-
-      // Inner faceted glass-like crystal
-      const coreGeo = new THREE.IcosahedronGeometry(1.45, 0);
+      const coreGeo = new THREE.IcosahedronGeometry(1.12, 0);
       const coreMat = new THREE.MeshPhysicalMaterial({
         color: pal.primary,
         transparent: true,
@@ -362,8 +476,7 @@ function createScene3D() {
       const coreMesh = new THREE.Mesh(coreGeo, coreMat);
       sculpture.add(coreMesh);
 
-      // Inner octahedron accent
-      const innerGeo = new THREE.OctahedronGeometry(0.75, 0);
+      const innerGeo = new THREE.OctahedronGeometry(0.60, 0);
       const innerMat = new THREE.MeshBasicMaterial({
         color: pal.warm,
         wireframe: true,
@@ -373,8 +486,7 @@ function createScene3D() {
       const innerMesh = new THREE.Mesh(innerGeo, innerMat);
       sculpture.add(innerMesh);
 
-      // Outer wireframe geodesic shell
-      const outerGeo = new THREE.IcosahedronGeometry(2.05, 1);
+      const outerGeo = new THREE.IcosahedronGeometry(1.62, 1);
       const outerMat = new THREE.MeshBasicMaterial({
         color: pal.secondary,
         wireframe: true,
@@ -384,12 +496,10 @@ function createScene3D() {
       const outerMesh = new THREE.Mesh(outerGeo, outerMat);
       sculpture.add(outerMesh);
 
-      // Orbital rings
       const rings = [];
       const ringConfigs = [
-        { r: 2.75, tube: 0.012, rx: 1.1, ry: 0.35, color: pal.primary },
-        { r: 3.35, tube: 0.01,  rx: -0.75, ry: 0.8, color: pal.secondary },
-        { r: 3.9,  tube: 0.008, rx: 0.35, ry: -1.1, color: pal.warm },
+        { r: 2.18, tube: 0.011, rx: 1.08, ry: 0.32, color: pal.primary },
+        { r: 2.66, tube: 0.009, rx: -0.72, ry: 0.78, color: pal.secondary },
       ];
       ringConfigs.forEach((cfg) => {
         const ringGeo = new THREE.TorusGeometry(cfg.r, cfg.tube, 12, 96);
@@ -404,24 +514,26 @@ function createScene3D() {
         rings.push(ring);
       });
 
-      // Ambient 3D starfield particles
-      const starCount = 340;
-      const starPos = new Float32Array(starCount * 3);
-      for (let i = 0; i < starCount; i++) {
-        starPos[i * 3]     = (Math.random() - 0.5) * 24;
-        starPos[i * 3 + 1] = (Math.random() - 0.5) * 18;
-        starPos[i * 3 + 2] = (Math.random() - 0.5) * 14 - 2;
+      // Soft Circular Bokeh Depth Orbs (using bokehTex so zero squares render)
+      const orbCount = 160;
+      const orbPos = new Float32Array(orbCount * 3);
+      for (let i = 0; i < orbCount; i++) {
+        orbPos[i * 3]     = (Math.random() - 0.5) * 24;
+        orbPos[i * 3 + 1] = (Math.random() - 0.5) * 16;
+        orbPos[i * 3 + 2] = (Math.random() - 0.5) * 10 - 2.5;
       }
-      const starGeo = new THREE.BufferGeometry();
-      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-      const starMat = new THREE.PointsMaterial({
+      const orbGeo = new THREE.BufferGeometry();
+      orbGeo.setAttribute('position', new THREE.BufferAttribute(orbPos, 3));
+      const orbMat = new THREE.PointsMaterial({
         color: pal.particle,
-        size: 0.055,
+        map: bokehTex,
+        size: 0.24,
         transparent: true,
         opacity: pal.partAlpha,
+        depthWrite: false,
       });
-      const starPoints = new THREE.Points(starGeo, starMat);
-      scene.add(starPoints);
+      const orbPoints = new THREE.Points(orbGeo, orbMat);
+      scene.add(orbPoints);
 
       // Orbiting GitHub Repository 3D Nodes
       const repoGroup = new THREE.Group();
@@ -437,16 +549,16 @@ function createScene3D() {
         });
         repoMeshes = [];
 
-        const slice = projects.slice(0, 22);
+        const slice = projects.slice(0, 20);
         const goldenAngle = Math.PI * (3 - Math.sqrt(5));
 
         slice.forEach((proj, idx) => {
           const t = (idx + 0.5) / Math.max(1, slice.length);
           const inclination = Math.acos(1 - 2 * t);
           const azimuth = goldenAngle * idx;
-          const radius = 2.65 + (idx % 3) * 0.55;
+          const radius = 2.05 + (idx % 3) * 0.36;
 
-          const size = Math.min(0.14, 0.075 + Math.sqrt(proj.stars || 0) * 0.018);
+          const size = Math.min(0.12, 0.068 + Math.sqrt(proj.stars || 0) * 0.016);
           const geo = new THREE.SphereGeometry(size, 16, 16);
           const mat = new THREE.MeshBasicMaterial({
             color: new THREE.Color(languageColor(proj.language)),
@@ -465,12 +577,38 @@ function createScene3D() {
         });
       }
 
+      // Compute exact WebGL world position matching .hero__visual layout rect
+      function syncHeroAnchor() {
+        const vw = Math.max(1, window.innerWidth);
+        const vh = Math.max(1, window.innerHeight);
+        const fovRad = (camera.fov * Math.PI) / 180;
+        const visH = 2 * Math.tan(fovRad / 2) * camera.position.z;
+        const visW = visH * (vw / vh);
+
+        if (!heroVisual) {
+          return { x: vw >= 960 ? 2.4 : 0, y: 0, visibility: Math.max(0, 1 - scrollProgress * 3) };
+        }
+
+        const rect = heroVisual.getBoundingClientRect();
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top + rect.height * 0.44;
+        const nx = cx / vw - 0.5;
+        const ny = 0.5 - cy / vh;
+
+        const visibility = Math.min(1, Math.max(0, (rect.bottom - 40) / Math.max(1, rect.height + 120)));
+        return {
+          x: nx * visW,
+          y: ny * visH,
+          visibility,
+        };
+      }
+
       // Raycasting for 3D repo node hover & click
       const raycaster = new THREE.Raycaster();
       const ndc = new THREE.Vector2();
 
-      function updateHover() {
-        if (!repoMeshes.length || pointer.screenX < 0 || window.scrollY > window.innerHeight * 0.85) {
+      function updateHover(heroVisibility) {
+        if (!repoMeshes.length || pointer.screenX < 0 || heroVisibility < 0.25) {
           if (hoveredMesh) {
             hoveredMesh.scale.setScalar(1);
             hoveredMesh = null;
@@ -528,6 +666,7 @@ function createScene3D() {
 
       let frameId = 0;
       const clock = new THREE.Clock();
+      let waveScrollPhase = 0;
 
       function animate() {
         frameId = requestAnimationFrame(animate);
@@ -537,43 +676,60 @@ function createScene3D() {
 
         pointer.x += (pointer.targetX - pointer.x) * 0.06;
         pointer.y += (pointer.targetY - pointer.y) * 0.06;
+        scrollVelocity *= 0.9;
 
-        // Scroll-driven 3D camera & centerpiece choreography
-        const heroX = wide ? 2.35 : 0;
-        const targetX = heroX * (1 - scrollProgress * 1.45) + Math.sin(scrollProgress * Math.PI * 2) * (wide ? 1.35 : 0.35);
-        const targetY = (wide ? 0.15 : 0.55) - scrollProgress * 0.9;
-        const targetZ = (wide ? 0 : -1.1) - Math.sin(scrollProgress * Math.PI) * 1.6;
+        // 1. Align Hero 3D Sculpture strictly with .hero__visual bounding box
+        const anchor = syncHeroAnchor();
+        const heroScale = (wide ? 1 : 0.82) * (0.55 + 0.45 * anchor.visibility);
+        sculpture.position.x = anchor.x;
+        sculpture.position.y = anchor.y;
+        sculpture.position.z = -(1 - anchor.visibility) * 2.8;
+        sculpture.scale.setScalar(heroScale);
+        sculpture.visible = anchor.visibility > 0.02;
 
-        sculpture.position.x += (targetX - sculpture.position.x) * 0.06;
-        sculpture.position.y += (targetY - sculpture.position.y) * 0.06;
-        sculpture.position.z += (targetZ - sculpture.position.z) * 0.06;
+        // Fade Hero sculpture materials smoothly as it leaves viewport
+        const vFade = Math.min(1, anchor.visibility * 1.15);
+        const activePal = THEME_PALETTES[currentTheme] || THEME_PALETTES.dark;
+        coreMat.opacity = activePal.coreAlpha * vFade;
+        outerMat.opacity = activePal.wireAlpha * vFade;
+        innerMat.opacity = 0.45 * vFade;
+        rings.forEach((r) => { r.material.opacity = activePal.ringAlpha * vFade; });
+        repoMeshes.forEach((m) => { m.material.opacity = 0.92 * vFade; });
 
-        // Smooth rotation + cursor parallax
+        // 2. Flowing 3D Silk Ribbons & Soft Bokeh Orbs across all scrolled sections
+        waveScrollPhase += dt * (0.7 + scrollVelocity * 2.2);
         if (!prefersReducedMotion.matches) {
+          updateRibbons(waveScrollPhase + scrollProgress * 4.5);
+
+          ribbonGroup.rotation.x = pointer.y * 0.08 + (scrollProgress - 0.5) * 0.16;
+          ribbonGroup.rotation.y = pointer.x * 0.06;
+          ribbonGroup.position.y = Math.sin(scrollProgress * Math.PI) * 0.45;
+
+          // Hero sculpture rotation
           coreMesh.rotation.y += dt * 0.22;
           coreMesh.rotation.x += dt * 0.12;
-          innerMesh.rotation.y -= dt * 0.35;
+          innerMesh.rotation.y -= dt * 0.34;
           innerMesh.rotation.z += dt * 0.18;
           outerMesh.rotation.y -= dt * 0.14;
-          outerMesh.rotation.x = Math.sin(elapsed * 0.3) * 0.25;
+          outerMesh.rotation.x = Math.sin(elapsed * 0.3) * 0.22;
 
           rings[0].rotation.z += dt * 0.22;
           rings[1].rotation.x += dt * 0.16;
-          rings[2].rotation.y -= dt * 0.19;
 
           repoGroup.rotation.y += dt * 0.12;
-          starPoints.rotation.y = elapsed * 0.018 + pointer.x * 0.08;
-          starPoints.rotation.x = pointer.y * 0.05;
+          orbPoints.rotation.y = elapsed * 0.012 + pointer.x * 0.05;
+          orbPoints.rotation.x = pointer.y * 0.04 - scrollProgress * 0.18;
 
-          sculpture.rotation.y = pointer.x * 0.35 + scrollProgress * 1.4;
-          sculpture.rotation.x = -pointer.y * 0.22 + scrollProgress * 0.6;
+          sculpture.rotation.y = pointer.x * 0.32;
+          sculpture.rotation.x = -pointer.y * 0.2;
         }
 
-        camera.position.x += (pointer.x * 0.35 - camera.position.x) * 0.05;
-        camera.position.y += (pointer.y * 0.25 - camera.position.y) * 0.05;
+        // Gentle centered camera parallax (never off-axis)
+        camera.position.x += (pointer.x * 0.22 - camera.position.x) * 0.05;
+        camera.position.y += (pointer.y * 0.16 - camera.position.y) * 0.05;
         camera.lookAt(0, 0, 0);
 
-        updateHover();
+        updateHover(anchor.visibility);
         renderer.render(scene, camera);
       }
 
@@ -597,17 +753,21 @@ function createScene3D() {
         setTheme(theme) {
           currentTheme = theme;
           const p = THEME_PALETTES[theme] || THEME_PALETTES.dark;
+          const themeColors = [p.primary, p.secondary, p.warm];
           coreMat.color.setHex(p.primary);
-          coreMat.opacity = p.coreAlpha;
           outerMat.color.setHex(p.secondary);
-          outerMat.opacity = p.wireAlpha;
           innerMat.color.setHex(p.warm);
           rings[0].material.color.setHex(p.primary);
           rings[1].material.color.setHex(p.secondary);
-          rings[2].material.color.setHex(p.warm);
-          rings.forEach((r) => { r.material.opacity = p.ringAlpha; });
-          starMat.color.setHex(p.particle);
-          starMat.opacity = p.partAlpha;
+          orbMat.color.setHex(p.particle);
+          orbMat.opacity = p.partAlpha;
+          ribbons.forEach((r, idx) => {
+            const hex = themeColors[idx % themeColors.length];
+            r.mat.color.setHex(hex);
+            r.mat.opacity = theme === 'light' ? 0.11 : 0.13;
+            r.spineMat.color.setHex(hex);
+            r.spineMat.opacity = theme === 'light' ? 0.30 : 0.36;
+          });
           keyLight.color.setHex(p.primary);
           fillLight.color.setHex(p.secondary);
         },
@@ -649,12 +809,38 @@ function createScene3D() {
 
     ctx.clearRect(0, 0, w, h);
     const isLight = currentTheme === 'light';
-    const cx = (w >= 960 ? w * 0.73 : w * 0.5) - scrollProgress * (w * 0.25);
-    const cy = h * 0.48 - scrollProgress * 80;
-    const scale = Math.min(w, h) * 0.14;
 
-    const ay = angle + pointer.targetX * 0.4 + scrollProgress * 1.5;
-    const ax = angle * 0.6 - pointer.targetY * 0.3;
+    // Flowing organic silk curves (zero squares)
+    const ribbonColors = isLight
+      ? ['rgba(29, 122, 116, 0.18)', 'rgba(84, 92, 224, 0.16)', 'rgba(184, 115, 51, 0.14)']
+      : ['rgba(125, 211, 200, 0.22)', 'rgba(159, 168, 248, 0.20)', 'rgba(231, 185, 138, 0.16)'];
+
+    ribbonColors.forEach((stroke, idx) => {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      const baseY = h * (0.45 + idx * 0.14);
+      for (let i = 0; i <= 48; i++) {
+        const u = i / 48;
+        const x = u * w;
+        const y = baseY + Math.sin(u * 5 + angle * 1.4 + idx * 2 + scrollProgress * 4) * (42 + idx * 14);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+
+    // Hero-aligned polyhedron (tracks .hero__visual rect)
+    const rect = heroVisual ? heroVisual.getBoundingClientRect() : null;
+    const vis = rect ? Math.min(1, Math.max(0, (rect.bottom - 40) / Math.max(1, rect.height + 120))) : 1;
+    if (vis <= 0.02) return;
+
+    const cx = rect ? rect.left + rect.width * 0.5 : (w >= 960 ? w * 0.73 : w * 0.5);
+    const cy = rect ? rect.top + rect.height * 0.44 : h * 0.48;
+    const scale = Math.min(w, h) * 0.11 * (0.65 + 0.35 * vis);
+
+    const ay = angle + pointer.targetX * 0.35;
+    const ax = angle * 0.6 - pointer.targetY * 0.25;
     const cosY = Math.cos(ay), sinY = Math.sin(ay);
     const cosX = Math.cos(ax), sinX = Math.sin(ax);
 
@@ -667,7 +853,7 @@ function createScene3D() {
       return [cx + x1 * scale * persp, cy + y2 * scale * persp];
     });
 
-    ctx.strokeStyle = isLight ? 'rgba(29, 122, 116, 0.25)' : 'rgba(125, 211, 200, 0.28)';
+    ctx.strokeStyle = isLight ? `rgba(29, 122, 116, ${0.26 * vis})` : `rgba(125, 211, 200, ${0.30 * vis})`;
     ctx.lineWidth = 1.25;
     ctx.beginPath();
     edges.forEach(([a, b]) => {
@@ -676,7 +862,7 @@ function createScene3D() {
     });
     ctx.stroke();
 
-    ctx.fillStyle = isLight ? 'rgba(84, 92, 224, 0.5)' : 'rgba(159, 168, 248, 0.6)';
+    ctx.fillStyle = isLight ? `rgba(84, 92, 224, ${0.5 * vis})` : `rgba(159, 168, 248, ${0.6 * vis})`;
     projected.forEach(([px, py]) => {
       ctx.beginPath();
       ctx.arc(px, py, 3, 0, Math.PI * 2);
@@ -816,7 +1002,7 @@ function buildCard(project) {
     class: 'card card-3d',
     'data-reveal': '',
     'data-tilt': '',
-    'data-tilt-max': '7',
+    'data-tilt-max': '4',
   });
 
   card.append(el('div', { class: 'card-3d__shine', 'aria-hidden': 'true' }));

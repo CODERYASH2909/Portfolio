@@ -522,21 +522,22 @@ button, select { font: inherit; color: inherit; }
 /* Right side open stage for the 3D WebGL centerpiece */
 .hero__visual {
   position: relative;
-  min-height: 340px;
+  min-height: 420px;
   display: flex;
   align-items: flex-end;
-  justify-content: flex-end;
+  justify-content: center;
   pointer-events: none;
 }
 
 .hero__hud {
   display: inline-flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
+  text-align: center;
   gap: 0.2rem;
-  padding: 0.65rem 1rem;
+  padding: 0.6rem 1.05rem;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 999px;
   background: var(--surface);
   backdrop-filter: blur(12px);
   font-size: 0.78rem;
@@ -615,15 +616,16 @@ button, select { font: inherit; color: inherit; }
   color: var(--muted);
 }
 
-/* 3D Scroll reveal */
+/* 3D Scroll reveal (only applies before element becomes visible so .card-3d tilt stays intact) */
 .js [data-reveal] {
-  opacity: 0;
-  transform: perspective(900px) translate3d(0, 24px, -24px) rotateX(5deg);
   transition: opacity 0.65s ease, transform 0.7s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.js [data-reveal]:not(.is-visible) {
+  opacity: 0;
+  transform: perspective(900px) translate3d(0, 24px, -24px) rotateX(4deg);
 }
 .js [data-reveal].is-visible {
   opacity: 1;
-  transform: none;
 }
 
 /* ---------- 9. ABOUT ---------- */
@@ -1068,7 +1070,7 @@ button, select { font: inherit; color: inherit; }
 /* ---------- 15. RESPONSIVE ---------- */
 @media (max-width: 960px) {
   .hero__layout { grid-template-columns: 1fr; }
-  .hero__visual { min-height: 80px; justify-content: flex-start; }
+  .hero__visual { min-height: 260px; justify-content: center; }
   .about, .contact { grid-template-columns: 1fr; gap: var(--space-4); }
   .contact { padding: var(--space-4) var(--space-3); }
   .skill--programming, .skill--web { grid-column: span 3; }
