@@ -41,6 +41,81 @@ const CONFIG = {
 */
 const MANUAL_PROJECTS = [];
 
+const PROJECT_DETAILS = {
+  mailagent: {
+    technologies: ['Google Apps Script', 'Gmail API', 'Google Calendar API', 'Gemini API', 'JavaScript'],
+    summary: 'A serverless AI assistant that turns Gmail and Calendar activity into a daily briefing.',
+    problem: 'Important messages, meetings, action items, and deadlines can be scattered across inbox and calendar updates.',
+    solution: 'Reads recent Gmail messages and calendar events, uses an AI model to classify and summarize them, then emails a structured briefing.',
+    architecture: 'Google Apps Script → Gmail/Calendar APIs → Gemini API → daily email briefing.',
+    takeaway: 'Combining inbox and calendar context in one scheduled, structured summary makes follow-up tasks easier to spot.',
+  },
+  portfolio: {
+    technologies: ['HTML', 'CSS', 'JavaScript', 'GitHub REST API'],
+    summary: 'A responsive portfolio that presents projects, skills, and contact information.',
+    problem: 'Provide one place to explore project work and learn about the developer.',
+    solution: 'Built a responsive static website that loads public GitHub repositories, then supports sorting and language filtering.',
+    architecture: 'HTML/CSS/JavaScript → GitHub REST API → interactive project cards and repository constellation.',
+    takeaway: 'Fetching repository data at runtime keeps the project showcase connected to the public GitHub profile.',
+  },
+  panfightarena: {
+    technologies: ['Django', 'Django Channels', 'WebSockets', 'JavaScript', 'SQLite', 'PostgreSQL'],
+    summary: 'A real-time multiplayer pen-fighting game with browser physics and AI opponents.',
+    problem: 'Keep multiplayer matches responsive and synchronized while supporting both AI-powered single-player matches and browser-based gameplay.',
+    solution: 'Built opponents with multiple difficulty levels, AI move selection, browser physics, and server-handled multiplayer matches.',
+    architecture: 'JavaScript browser game → Django Channels/WebSockets → server-side match handling → SQLite/PostgreSQL.',
+    takeaway: 'Separating server-side match handling from browser gameplay helps keep multiplayer state synchronized with low latency.',
+  },
+  penfightarena: {
+    technologies: ['Django', 'Django Channels', 'WebSockets', 'JavaScript', 'SQLite', 'PostgreSQL'],
+    summary: 'A real-time multiplayer pen-fighting game with browser physics and AI opponents.',
+    problem: 'Keep multiplayer matches responsive and synchronized while supporting both AI-powered single-player matches and browser-based gameplay.',
+    solution: 'Built opponents with multiple difficulty levels, AI move selection, browser physics, and server-handled multiplayer matches.',
+    architecture: 'JavaScript browser game → Django Channels/WebSockets → server-side match handling → SQLite/PostgreSQL.',
+    takeaway: 'Separating server-side match handling from browser gameplay helps keep multiplayer state synchronized with low latency.',
+  },
+  virtualoutfitadvisor: {
+    technologies: ['Python', 'Django', 'YOLOv8', 'OpenCV', 'PostgreSQL', 'TypeScript'],
+    summary: 'An AI wardrobe app for clothing recognition, personalized outfit suggestions, and virtual try-on.',
+    problem: 'Make it easier to organize clothing and find outfit ideas that fit the user’s preferences and the weather.',
+    solution: 'Uses YOLOv8 and OpenCV for garment analysis, a decision-tree recommendation engine, and virtual try-on previews.',
+    architecture: 'TypeScript interface → JWT-authenticated Django REST APIs → Python/OpenCV clothing analysis and recommendations → PostgreSQL.',
+    takeaway: 'Combining clothing recognition with wardrobe metadata enables recommendations based on both preferences and weather.',
+  },
+  floppybirdai: {
+    technologies: ['Python', 'Flask', 'Genetic Algorithm', 'HTML5', 'CSS3', 'JavaScript'],
+    summary: 'A Flappy Bird AI that learns when to flap by evolving a small perceptron model.',
+    problem: 'Create an agent that can make real-time gameplay decisions without relying on deep learning.',
+    solution: 'A four-input perceptron chooses when to flap, while a genetic algorithm evolves its weights.',
+    architecture: 'HTML5/CSS/JavaScript game → Flask/Python model → genetic algorithm weight optimization.',
+    takeaway: 'A compact perceptron and evolutionary optimization can produce game-playing behavior without deep learning.',
+  },
+  rockpaperscissors: {
+    technologies: ['Python', 'Machine Learning'],
+    summary: 'A starter repository for the freeCodeCamp Machine Learning with Python Rock Paper Scissors challenge.',
+    problem: 'Complete the challenge by building a Rock Paper Scissors player that can compete against different opponent strategies.',
+    solution: 'The repository currently contains the challenge starter scaffold and links to the freeCodeCamp instructions.',
+    architecture: 'Python project scaffold → Rock Paper Scissors challenge implementation.',
+    takeaway: 'The README identifies this as a starter project; implementation details will be added as the challenge is completed.',
+  },
+  hostelleavemanagementsystem: {
+    technologies: ['Django', 'MySQL', 'HTML', 'CSS', 'Bootstrap'],
+    summary: 'A role-based portal for students to request hostel leave and admins to manage approvals.',
+    problem: 'Replace a manual leave-request process with a clear workflow for students and administrators.',
+    solution: 'Built student request submission, admin approval management, and CRUD operations for leave records.',
+    architecture: 'Bootstrap web interface → Django role-based application → MySQL leave-request data.',
+    takeaway: 'Role-based access and a defined request-to-approval workflow keep student and admin tasks organized.',
+  },
+  guniconferenceplatform: {
+    technologies: ['Web Development', 'Responsive UI/UX'],
+    summary: 'A responsive conference site for schedules, speakers, and registration.',
+    problem: 'Make conference information easy to find and navigate across devices.',
+    solution: 'Developed a responsive information platform covering the event schedule, speakers, and registration.',
+    architecture: 'Responsive web interface → conference schedules, speaker information, and registration content.',
+    takeaway: 'Clear information structure and responsive design make event details easier to access on any screen.',
+  },
+};
+
 /* Dot colours for the language labels. Add more if you like. */
 const LANGUAGE_COLORS = {
   JavaScript: '#F1E05A', TypeScript: '#3178C6', Python: '#4B8BBE', Java: '#E76F51',
@@ -156,6 +231,16 @@ const stateBox   = $('#projects-state');
 const countText  = $('#projects-count');
 const statusText = $('#projects-status');
 const langSelect = $('#lang-filter');
+const projectDialog = $('#project-dialog');
+const dialogTitle = $('#project-dialog-title');
+const dialogSummary = $('#project-dialog-summary');
+const dialogTechnologies = $('#project-dialog-technologies');
+const dialogProblem = $('#project-dialog-problem');
+const dialogSolution = $('#project-dialog-solution');
+const dialogArchitecture = $('#project-dialog-architecture');
+const dialogTakeaway = $('#project-dialog-takeaway');
+const dialogRepoLink = $('#project-dialog-repo');
+const dialogDemoLink = $('#project-dialog-demo');
 
 /* --- 3a. Cache (so reloading the page doesn't use up GitHub's request limit) --- */
 function readCache() {
@@ -174,7 +259,7 @@ function writeCache(data) {
 
 /* --- 3b. Turn GitHub's big repo object into the small shape we need --- */
 function normalizeRepo(repo) {
-  return {
+  return withProjectDetails({
     name: repo.name,
     description: repo.description || '',
     url: repo.html_url,
@@ -184,6 +269,17 @@ function normalizeRepo(repo) {
     stars: repo.stargazers_count || 0,
     forks: repo.forks_count || 0,
     updated: repo.pushed_at || repo.updated_at || '',
+  });
+}
+
+function withProjectDetails(project) {
+  const projectKey = project.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const details = PROJECT_DETAILS[projectKey];
+  return {
+    ...project,
+    description: details?.summary || project.description || '',
+    technologies: details?.technologies || (project.language ? [project.language] : []),
+    details,
   };
 }
 
@@ -191,18 +287,22 @@ function normalizeRepo(repo) {
 async function loadProjects() {
   const cached = readCache();
   const isFresh = cached && Date.now() - cached.time < CONFIG.cacheMinutes * 60000;
-  if (isFresh) return cached.data.filter((repo) => !CONFIG.excludeRepos.includes(repo.name));
+  if (isFresh) {
+    return cached.data
+      .filter((repo) => !CONFIG.excludeRepos.includes(repo.name))
+      .map(withProjectDetails);
+  }
 
   let response;
   try {
     response = await fetch(API_URL, { headers: { Accept: 'application/vnd.github+json' } });
   } catch {
-    if (cached) return cached.data;               // offline: show the last good result
+    if (cached) return cached.data.map(withProjectDetails); // offline: show the last good result
     throw Object.assign(new Error('network'), { kind: 'network' });
   }
 
   if (!response.ok) {
-    if (cached) return cached.data;
+    if (cached) return cached.data.map(withProjectDetails);
     const limited = response.status === 429 ||
       (response.status === 403 && response.headers.get('x-ratelimit-remaining') === '0');
     const kind = limited ? 'rate' : response.status === 404 ? 'notfound' : 'http';
@@ -253,21 +353,17 @@ function buildCard(project) {
       : el('p', { class: 'card__desc card__desc--empty', text: 'No description added yet.' })
   );
 
-  // Topics (max 5)
-  if (project.topics.length) {
+  // Technologies
+  const technologies = project.technologies || (project.language ? [project.language] : []);
+  if (technologies.length) {
     card.append(
-      el('ul', { class: 'tags', 'aria-label': 'Topics' },
-        project.topics.slice(0, 5).map((topic) => el('li', { text: topic })))
+      el('ul', { class: 'project__technologies', 'aria-label': 'Technologies' },
+        technologies.map((technology) => el('li', { text: technology })))
     );
   }
 
-  // Language, stars, forks
+  // Repository stars and forks
   const stats = el('div', { class: 'card__stats' });
-  if (project.language) {
-    const dot = el('span', { class: 'lang-dot', 'aria-hidden': 'true' });
-    dot.style.setProperty('--lang', languageColor(project.language));
-    stats.append(el('span', {}, dot, project.language));
-  }
   const starSpan = el('span', { title: `${project.stars} stars` }, icon('star'), String(project.stars));
   starSpan.setAttribute('aria-label', `${project.stars} stars`);
   const forkSpan = el('span', { title: `${project.forks} forks` }, icon('fork'), String(project.forks));
@@ -277,6 +373,11 @@ function buildCard(project) {
 
   // Buttons ("Live Demo" only appears when a homepage URL exists)
   const actions = el('div', { class: 'card__actions' },
+    el('button', {
+      class: 'btn btn--ghost btn--small', type: 'button',
+      'aria-label': `Show details for ${project.name}`,
+      text: 'Details',
+    }),
     el('a', {
       class: 'btn btn--ghost btn--small', href: project.url, target: '_blank',
       rel: 'noopener noreferrer', 'aria-label': `View code for ${project.name} on GitHub`,
@@ -290,6 +391,7 @@ function buildCard(project) {
         })
       : null
   );
+  actions.querySelector('button').addEventListener('click', () => openProjectDetails(project));
   card.append(actions);
 
   // Cursor-following glow
@@ -301,6 +403,29 @@ function buildCard(project) {
 
   return card;
 }
+
+function openProjectDetails(project) {
+  const details = project.details || {};
+  dialogTitle.textContent = project.name;
+  dialogSummary.textContent = details.summary || project.description || 'No project summary has been added yet.';
+  dialogTechnologies.replaceChildren(
+    ...(project.technologies || (project.language ? [project.language] : []))
+      .map((technology) => el('li', { text: technology }))
+  );
+  dialogProblem.textContent = details.problem || 'Project challenge details have not been added yet.';
+  dialogSolution.textContent = details.solution || project.description || 'Implementation details have not been added yet.';
+  dialogArchitecture.textContent = details.architecture || 'Architecture details have not been added yet.';
+  dialogTakeaway.textContent = details.takeaway || 'Key engineering takeaways have not been added yet.';
+  dialogRepoLink.href = project.url;
+  dialogDemoLink.hidden = !project.homepage;
+  if (project.homepage) dialogDemoLink.href = project.homepage;
+  projectDialog.showModal();
+}
+
+$('#project-dialog-close').addEventListener('click', () => projectDialog.close());
+projectDialog.addEventListener('click', (event) => {
+  if (event.target === projectDialog) projectDialog.close();
+});
 
 function showSkeletons() {
   grid.setAttribute('aria-busy', 'true');

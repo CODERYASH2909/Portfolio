@@ -78,7 +78,6 @@
         <li><a href="#about">About</a></li>
         <li><a href="#projects">Projects</a></li>
         <li><a href="#skills">Skills</a></li>
-        <li><a href="#education">Education</a></li>
         <li><a class="nav__cta" href="#contact">Contact</a></li>
       </ul>
     </nav>
@@ -114,27 +113,6 @@
         </div>
       </div>
 
-      <!-- Live numbers pulled from the GitHub API (see script.js) -->
-      <div class="container hero__meta">
-        <div class="stats" aria-live="polite">
-          <div class="stat">
-            <span class="stat__num" id="stat-repos">–</span>
-            <span class="stat__label">Public repositories</span>
-          </div>
-          <div class="stat">
-            <span class="stat__num" id="stat-stars">–</span>
-            <span class="stat__label">Stars earned</span>
-          </div>
-          <div class="stat">
-            <span class="stat__num" id="stat-langs">–</span>
-            <span class="stat__label">Languages used</span>
-          </div>
-          <p class="stats__note">
-            Live from GitHub. Every point in the sky is one of my repositories:
-            hover to see its name, click to open it.
-          </p>
-        </div>
-      </div>
     </section>
 
     <!-- ============================== ABOUT ============================== -->
@@ -166,7 +144,7 @@
           </div>
           <dl class="facts">
             <div><dt>Role</dt><dd>CS student and developer</dd></div>
-            <div><dt>Focus</dt><dd>Full-stack, automation, AI</dd></div>
+            <div><dt>Focus</dt><dd>Full-stack, automation, AI/ML</dd></div>
             <div><dt>Status</dt><dd>Open to internships and collaborations</dd></div>
           </dl>
         </aside>
@@ -233,7 +211,7 @@
               Programming
             </h3>
             <ul class="chips">
-              <li>Python</li><li>Java</li><li>C++</li><li>JavaScript</li><li>SQL</li>
+              <li>Python</li><li>Java</li><li>Advanced Java</li><li>JavaScript</li><li>SQL</li>
             </ul>
           </article>
 
@@ -253,7 +231,7 @@
               Computer science
             </h3>
             <ul class="chips">
-              <li>Data Structures</li><li>Algorithms</li><li>OOP</li><li>DBMS</li>
+              <li>Data Structures</li><li>Algorithms</li><li>OOP</li><li>DBMS</li><li>MongoDB</li><li>PostgreSQL</li>
             </ul>
           </article>
 
@@ -263,7 +241,7 @@
               Tools
             </h3>
             <ul class="chips">
-              <li>Git</li><li>GitHub</li><li>VS Code</li><li>Linux</li><li>REST APIs</li>
+              <li>Git</li><li>GitHub</li><li>VS Code</li><li>Antigravity</li><li>Linux</li><li>REST APIs</li>
             </ul>
           </article>
 
@@ -277,36 +255,6 @@
             </ul>
           </article>
         </div>
-      </div>
-    </section>
-
-    <!-- ============================ EDUCATION ============================ -->
-    <section class="section" id="education" aria-labelledby="education-title">
-      <div class="container education">
-        <div>
-          <h2 class="section__title" id="education-title" data-reveal>Education and learning</h2>
-          <p class="section__lead" data-reveal>
-            Where I'm studying now, and the habits I'm building alongside it.
-          </p>
-        </div>
-
-        <ol class="timeline">
-          <li class="timeline__item" data-reveal>
-            <h3>Started writing code</h3>
-            <p class="timeline__meta">Add the year you began</p>
-            <p>Add a line about your first program or project and what it taught you.</p>
-          </li>
-          <li class="timeline__item timeline__item--now" data-reveal>
-            <h3>B.Tech / B.E. in Computer Science at Ganpat University</h3>
-            <p class="timeline__meta">Ganpat University &middot; 2024 to 2028 &middot; Currently studying</p>
-            <p>Core coursework in data structures, algorithms, object-oriented programming and databases, applied through personal projects.</p>
-          </li>
-          <li class="timeline__item" data-reveal>
-            <h3>Next: internship and real-world teams</h3>
-            <p class="timeline__meta">Looking for opportunities</p>
-            <p>Working on a larger codebase with other developers, receiving code reviews and shipping to real users.</p>
-          </li>
-        </ol>
       </div>
     </section>
 
@@ -349,6 +297,42 @@
       </div>
     </section>
   </main>
+
+  <dialog class="project-dialog" id="project-dialog" aria-labelledby="project-dialog-title">
+    <div class="project-dialog__panel">
+      <header class="project-dialog__header">
+        <p class="project-dialog__eyebrow">Project details</p>
+        <button class="project-dialog__close" id="project-dialog-close" type="button" aria-label="Close project details">&times;</button>
+        <h2 id="project-dialog-title"></h2>
+        <p class="project-dialog__summary" id="project-dialog-summary"></p>
+        <ul class="project-dialog__technologies" id="project-dialog-technologies" aria-label="Technologies"></ul>
+      </header>
+
+      <div class="project-dialog__sections">
+        <section>
+          <h3>The Problem &amp; Core Challenge</h3>
+          <div class="project-dialog__box"><p id="project-dialog-problem"></p></div>
+        </section>
+        <section>
+          <h3>Engineering Solution</h3>
+          <div class="project-dialog__box"><p id="project-dialog-solution"></p></div>
+        </section>
+        <section>
+          <h3>System Architecture &amp; Data Flow</h3>
+          <pre class="project-dialog__flow"><code id="project-dialog-architecture"></code></pre>
+        </section>
+        <section>
+          <h3>Key Engineering Takeaway</h3>
+          <div class="project-dialog__box project-dialog__takeaway"><p id="project-dialog-takeaway"></p></div>
+        </section>
+      </div>
+
+      <footer class="project-dialog__actions">
+        <a class="btn btn--ghost btn--small" id="project-dialog-repo" target="_blank" rel="noopener noreferrer">Open repository</a>
+        <a class="btn btn--primary btn--small" id="project-dialog-demo" target="_blank" rel="noopener noreferrer" hidden>Live demo</a>
+      </footer>
+    </div>
+  </dialog>
 
   <!-- ============================== FOOTER ============================== -->
   <footer class="footer">
